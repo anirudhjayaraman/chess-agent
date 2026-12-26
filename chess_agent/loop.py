@@ -4,6 +4,7 @@ import json
 import time
 from datetime import datetime, timezone
 
+from . import display
 from .tools import SCHEMAS, Tools
 
 MAX_QUERIES = 12
@@ -36,15 +37,15 @@ class AgentError(Exception):
     pass
 
 
-def run(client, model, question, tools=None, show=print):
+def run(client, model, question, tools=None, show=display.show):
     tools = tools or Tools()
     history = [{"role": "user", "content": question}]
     tokens = {"input": 0, "output": 0}
     steps, answer, started = [], None, time.time()
-    show(f"\nQUESTION  {question}")
+    show(f"# {question}")
 
     for number in range(1, MAX_QUERIES + 1):
-        show(f"\n--- LLM query {number} (sending {len(history)} messages) ---")
+        show(display.query(number, len(history)))
         reply = client.messages.create(
             model=model, max_tokens=16000, system=SYSTEM, tools=SCHEMAS, messages=history,
         )
@@ -65,14 +66,14 @@ def run(client, model, question, tools=None, show=print):
                 continue
             result = tools.call(block.name, block.input)
             steps.append({"query": number, "tool": block.name, "args": block.input, "result": result})
-            show_step(show, block, result)
+            show(display.step(block.name, block.input, result))
             results.append({
                 "type": "tool_result", "tool_use_id": block.id,
                 "content": json.dumps(result), "is_error": "error" in result,
             })
         history.append({"role": "user", "content": results})
 
-    show(f"\nANSWER\n{answer or f'No answer: stopped after {MAX_QUERIES} queries.'}")
+    show(f"## Answer\n\n{answer or f'No answer: stopped after {MAX_QUERIES} queries.'}")
     return {
         "question": question, "model": model,
         "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -80,18 +81,6 @@ def run(client, model, question, tools=None, show=print):
         "seconds": round(time.time() - started, 1),
         "steps": steps, "system": SYSTEM, "history": [_plain(m) for m in history],
     }
-
-
-def show_step(show, block, result):
-    args = block.input if isinstance(block.input, dict) else {}
-    show(f"WHY     {args.get('why', '')}")
-    show(f"CALL    {block.name}({', '.join(f'{k}={v!r}' for k, v in args.items() if k != 'why')})")
-    lists = {k: v for k, v in result.items() if isinstance(v, list)}
-    rest = {k: v for k, v in result.items() if k not in lists}
-    show(f"RESULT  {json.dumps(rest) if rest else ''}")
-    for rows in lists.values():
-        for row in rows:
-            show(f"        {json.dumps(row)}")
 
 
 def _plain(message):

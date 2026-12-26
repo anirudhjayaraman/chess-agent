@@ -3,7 +3,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from chess_agent import lichess, loop
+from chess_agent import display, lichess, loop
 from chess_agent.cli import load_env, markdown
 from chess_agent.lichess import LichessError, simplify
 from chess_agent.stats import compare, expected
@@ -205,3 +205,21 @@ def test_env_file(tmp_path, monkeypatch):
     load_env(tmp_path / ".env")
     import os
     assert (os.environ["CHESS_MODEL"], os.environ["ANTHROPIC_API_KEY"]) == ("new", "shell")
+
+
+@pytest.mark.parametrize("name,extra", [
+    ("get_games", {"max_games": 100}), ("analyse_rating", {}),
+    ("analyse_openings", {"colour": "white"}), ("analyse_conditions", {})])
+def test_every_result_can_be_displayed(tools, name, extra):
+    text = display.step(name, {**BASE, **extra}, tools.call(name, {**BASE, **extra}))
+    tables = [block.splitlines() for block in text.split("\n\n") if block.startswith("|")]
+    assert "**WHY** test" in text and tables
+    assert all(len({line.count("|") for line in table}) == 1 for table in tables)
+
+
+def test_display_shows_errors_and_page_blocks_html():
+    bad = {"query": 1, "tool": "nope", "args": "oops", "result": {"error": "Try again."}}
+    html = display.page({"question": "<script>x</script>", "steps": [bad], "answer": "**Done** <b>now</b>",
+                         "model": "m", "llm_queries": 2, "seconds": 1})
+    assert "Try again." in html and "<strong>Done</strong>" in html
+    assert "<script>" not in html and "<b>" not in html

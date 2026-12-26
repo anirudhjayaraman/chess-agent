@@ -3,10 +3,12 @@ import json
 import os
 import re
 import sys
+import webbrowser
 from pathlib import Path
 
 import anthropic
 
+from .display import page
 from .loop import AgentError, run
 
 
@@ -45,6 +47,7 @@ def main():
     parser = argparse.ArgumentParser(description="Ask a question about a Lichess player's results.")
     parser.add_argument("question", help='for example "Why has thibault\'s blitz rating stalled?"')
     parser.add_argument("--model", help="Claude model to use (default: CHESS_MODEL in .env)")
+    parser.add_argument("--open", action="store_true", help="open the finished run as a web page")
     options = parser.parse_args()
     question = options.question
     load_env()
@@ -71,4 +74,8 @@ def main():
     name = f"{result['date'][:19].replace(':', '')}-{re.sub(r'[^a-z0-9]+', '-', question.lower()).strip('-')[:50]}"
     (folder / f"{name}.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     (folder / f"{name}.md").write_text(markdown(result), encoding="utf-8")
-    print(f"\nLog: logs/{name}.md")
+    web = folder / f"{name}.html"
+    web.write_text(page(result), encoding="utf-8")
+    print(f"Log: logs/{name}.md\nWeb page: logs/{name}.html")
+    if options.open:
+        webbrowser.open(web.resolve().as_uri())

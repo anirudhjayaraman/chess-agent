@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 VIDEO_SCRIPT.md
 drafts/
+logs/*.html

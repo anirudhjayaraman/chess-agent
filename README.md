@@ -14,7 +14,8 @@ question → LLM → tool call → result → LLM (sees everything so far) → .
 ```
 
 The loop is about 60 lines in [`loop.py`](chess_agent/loop.py), with no agent framework.
-Every call, the reason for it, and its result are printed and saved in `logs/`.
+Every call, the reason for it, and its result are shown in the terminal as formatted tables,
+and saved in full in `logs/`. Each run is also saved there as a web page; add `--open` to open it.
 
 | Tool | What it does |
 |---|---|
@@ -50,12 +51,13 @@ These are real runs with Claude Opus 5.6. Each log shows every call, result and 
 |---|---|---|---|---|
 | How is anirudhjayaraman's blitz rating progressing, and which openings should I work on? | `get_games` ×1<br>`analyse_rating` ×1<br>`analyse_openings` ×6<br>`analyse_conditions` ×2 | 4 | Up from 1085 to 1194, but no opening is a proven weakness | [log](logs/2026-12-26T022926-how-is-anirudhjayaraman-s-blitz-rating-progressing.md) |
 | Which Black opening costs anirudhjayaraman the most points in blitz, and is it a real weakness or just luck? | `get_games` ×1<br>`analyse_openings` ×1 | 3 | King's Pawn Game, about 4.8 points below expected over 30 games. Could be luck | [log](logs/2026-12-26T023018-which-black-opening-costs-anirudhjayaraman-the-mos.md) |
+| Why did DrNykterstein's bullet rating drop between 2022 and 2024, and has it recovered? | `get_games` ×1<br>`analyse_rating` ×1<br>`analyse_conditions` ×1<br>`analyse_openings` ×2 | 4 | Fell from 3336 to 3028 in two short bursts of play, and is mostly back at 3263. The numbers don't show why | [log](logs/2026-12-26T025108-why-did-drnykterstein-s-bullet-rating-drop-between.md) |
 | Has thibault's blitz rating stalled, and is the King's Gambit to blame? | `get_games` ×1<br>`analyse_rating` ×1<br>`analyse_openings` ×4<br>`analyse_conditions` ×2 | 4 | Stalled (1778 to 1777), but the King's Gambit isn't shown to be the cause | [log](logs/2026-12-26T022932-has-thibault-s-blitz-rating-stalled-and-is-the-kin.md) |
 
-The agent chooses its own path. In the first and third questions it found a swing in the
+The agent chooses its own path. In all but the second question it found a swing in the
 rating, then looked at the openings and conditions in just those dates before answering. The
 second didn't need that, so it answered after two tool calls. Two lines were added to the
-prompt after the first and third runs; each log shows the prompt it used.
+prompt after the first and last runs; each log shows the prompt it used.
 
 ## Limits
 
