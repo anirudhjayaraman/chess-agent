@@ -1,0 +1,19 @@
+[project]
+name = "chess-agent"
+version = "0.1.0"
+description = "An LLM agent that investigates a Lichess player's results"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2,<3",
+]
+
+[project.scripts]
+chess-agent = "chess_agent.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
