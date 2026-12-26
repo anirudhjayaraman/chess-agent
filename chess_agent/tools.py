@@ -18,13 +18,21 @@ DATES = {
     "from_date": {"type": "string", "description": "Optional first day, as YYYY-MM-DD."},
     "to_date": {"type": "string", "description": "Optional last day, as YYYY-MM-DD."},
 }
+# Every tool returns these fields, so every description ends with this.
+SCORING = (
+    " How to read the scores: a win counts 1, a draw 0.5 and a loss 0. expected_pct is the average "
+    "Elo expected score, 1 / (1 + 10^((opponent - player) / 400)): 50% against an equal player, "
+    "36% against one rated 100 points higher. gap is the actual score minus the expected score, in "
+    "percentage points. gap_needed is how large the gap must be before luck is an unlikely "
+    "explanation (a z-test at the 5% level, stricter when several groups are compared)."
+)
 
 
 def _schema(name, description, required, optional=None):
     required = {"why": WHY, **required}
     return {
         "name": name,
-        "description": description,
+        "description": description + SCORING,
         "input_schema": {
             "type": "object",
             "properties": {**required, **(optional or {})},
