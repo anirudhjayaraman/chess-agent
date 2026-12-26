@@ -13,7 +13,8 @@ trusted to add up hundreds of results.
 question → LLM → tool call → result → LLM (sees everything so far) → ... → answer
 ```
 
-The loop is about 60 lines in [`loop.py`](chess_agent/loop.py), with no agent framework.
+The agent loop is about 45 lines of plain Python in [`loop.py`](chess_agent/loop.py). It calls
+Claude directly, without an agent framework such as LangGraph.
 Every call, the reason for it, and its result are shown in the terminal as formatted tables,
 and saved in full in `logs/`. Each run is also saved there as a web page; add `--open` to open it.
 
