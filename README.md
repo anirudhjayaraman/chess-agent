@@ -55,6 +55,10 @@ These are real runs with Claude Opus 5.6. Each log shows every call, result and 
 | Why did DrNykterstein's bullet rating drop between 2022 and 2024, and has it recovered? | `get_games` ×1<br>`analyse_rating` ×1<br>`analyse_conditions` ×1<br>`analyse_openings` ×2 | 4 | Fell from 3336 to 3028 in two short bursts of play, and is mostly back at 3263. The numbers don't show why | [log](logs/2026-12-26T025108-why-did-drnykterstein-s-bullet-rating-drop-between.md) |
 | Has thibault's blitz rating stalled, and is the King's Gambit to blame? | `get_games` ×1<br>`analyse_rating` ×1<br>`analyse_openings` ×4<br>`analyse_conditions` ×2 | 4 | Stalled (1778 to 1777), but the King's Gambit isn't shown to be the cause | [log](logs/2026-12-26T022932-has-thibault-s-blitz-rating-stalled-and-is-the-kin.md) |
 
+**Demo video:** the third question again, in a separate run. It took 4 LLM queries and used
+`get_games` ×1, `analyse_rating` ×1, `analyse_conditions` ×1 and `analyse_openings` ×2
+([log](logs/2026-12-26T044005-why-did-drnykterstein-s-bullet-rating-drop-between.md)).
+
 The agent chooses its own path. In all but the second question it found a swing in the
 rating, then looked at the openings and conditions in just those dates before answering. The
 second didn't need that, so it answered after two tool calls. Two lines were added to the
